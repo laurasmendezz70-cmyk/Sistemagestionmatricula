@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGAF - Universidad San Agustín | Sistema de Gestión Académica y Financiera</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            usa: {
+              950: '#071528',
+              900: '#0f294a',
+              800: '#163b69',
+              700: '#1e4e89',
+              600: '#2563eb',
+              50:  '#f0f5fa'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-usa-800 selection:text-white">
+
+  <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- MODAL GENÉRICO (COMPROBANTES, ANULACIÓN, DETALLES) -->
+  <div id="modal-backdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div id="modal-card" class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200 transform transition-all">
+      <div class="px-6 py-4 bg-usa-900 text-white flex items-center justify-between">
+        <h3 id="modal-title" class="font-semibold text-lg">Título Modal</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 max-h-[80vh] overflow-y-auto custom-scrollbar"></div>
+    </div>
+  </div>
+
+  <!-- VISTA 1: PANTALLA DE INICIO DE SESIÓN (LOGIN) -->
+  <div id="login-view" class="min-h-screen flex flex-col lg:flex-row bg-white">
+    <!-- Panel Izquierdo Institucional -->
+    <div class="lg:w-5/12 bg-gradient-to-br from-usa-950 via-usa-900 to-usa-800 text-white p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute inset-0 opacity-10 pointer-events-none">
+        <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs>
+            <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+              <path d="M 10 0 L 0 0 0 10" fill="none" stroke="white" stroke-width="0.5"/>
+            </pattern>
+          </defs>
+          <rect width="100" height="100" fill="url(#grid)" />
+        </svg>
+      </div>
+
+      <div class="relative z-10">
+        <div class="flex items-center gap-3.5 mb-8">
+          <div class="w-12 h-12 rounded-xl bg-amber-400 text-usa-950 flex items-center justify-center font-extrabold text-xl shadow-lg">
+            USA
+          </div>
+          <div>
+            <h1 class="font-bold text-xl tracking-tight leading-tight">Universidad San Agustín</h1>
+            <p class="text-xs text-blue-200 font-medium">NIT 860.987.654-3 • Educación Superior</p>
+          </div>
+        </div>
+
+        <div class="mt-8 lg:mt-14">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-amber-300 text-xs font-semibold mb-4 border border-white/15">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Plataforma Oficial v1.0.0
+          </span>
+          <h2 class="text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight mb-4">
+            Sistema de Gestión Académica y Financiera (SIGAF)
+          </h2>
+          <p class="text-blue-100/90 text-sm lg:text-base leading-relaxed">
+            Administración integral de estudiantes, programas académicos, liquidación de matrículas, recaudo de cuotas, control de cartera y auditoría transaccional en tiempo real.
+          </p>
+        </div>
+      </div>
+
+      <div class="relative z-10 mt-10 pt-6 border-t border-white/15 text-xs text-blue-200/80 space-y-1">
+        <p class="font-semibold text-white">Cumplimiento Normativo y Seguridad RBAC</p>
+        <p>Protección de datos personales Ley 1581 de 2012 • Control de acceso basado en roles y trazabilidad de auditoría.</p>
+      </div>
+    </div>
+
+    <!-- Panel Derecho Formulario y Accesos Rápidos de Sustentación -->
+    <div class="lg:w-7/12 flex items-center justify-center p-6 sm:p-10 bg-slate-50">
+      <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200/80 p-7 sm:p-9">
+        <div class="mb-6">
+          <h3 class="text-2xl font-bold text-slate-900">Iniciar Sesión</h3>
+          <p class="text-sm text-slate-500 mt-1">Ingresa tus credenciales institucionales para acceder al portal.</p>
+        </div>
+
+        <!-- Alerta de bloqueo por intentos fallidos -->
+        <div id="login-lock-alert" class="hidden mb-5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5">
+          <i data-lucide="lock" class="w-4 h-4 shrink-0 mt-0.5 text-red-600"></i>
+          <div>
+            <p class="font-bold">Acceso bloqueado temporalmente (Nivel 1 Seguridad)</p>
+            <p id="login-lock-msg" class="mt-0.5">Has superado los 3 intentos fallidos. Espera unos segundos para reintentar.</p>
+          </div>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Correo Institucional o Usuario</label>
+            <div class="relative">
+              <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input type="text" id="login-email" required placeholder="ej. admin@usa.edu.co"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-usa-700 focus:border-usa-700 outline-none transition">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Contraseña</label>
+            <div class="relative">
+              <i data-lucide="key-round" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input type="password" id="login-password" required placeholder="••••••••"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-usa-700 focus:border-usa-700 outline-none transition">
+            </div>
+          </div>
+
+          <button type="submit" id="login-btn"
+            class="w-full py-3 px-4 rounded-xl bg-usa-900 hover:bg-usa-800 text-white font-semibold text-sm shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+            <span>Ingresar al Sistema</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Accesos Rápidos para Demostración / Sustentación -->
+        <div class="mt-7 pt-6 border-t border-slate-200">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Acceso Rápido (Perfiles de Prueba)</span>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">1 Clic</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="quickLogin('admin@usa.edu.co')"
+              class="p-2.5 rounded-xl border border-slate-200 hover:border-usa-700 hover:bg-usa-50 text-left transition group">
+              <div class="text-xs font-bold text-usa-900 group-hover:text-usa-700">Administrador</div>
+              <div class="text-[10px] text-slate-500 truncate">Control total</div>
+            </button>
+            <button type="button" onclick="quickLogin('secretaria@usa.edu.co')"
+              class="p-2.5 rounded-xl border border-slate-200 hover:border-usa-700 hover:bg-usa-50 text-left transition group">
+              <div class="text-xs font-bold text-usa-900 group-hover:text-usa-700">Secretaría</div>
+              <div class="text-[10px] text-slate-500 truncate">Estud. y Matrículas</div>
+            </button>
+            <button type="button" onclick="quickLogin('tesoreria@usa.edu.co')"
+              class="p-2.5 rounded-xl border border-slate-200 hover:border-usa-700 hover:bg-usa-50 text-left transition group">
+              <div class="text-xs font-bold text-usa-900 group-hover:text-usa-700">Tesorería</div>
+              <div class="text-[10px] text-slate-500 truncate">Pagos y Cartera</div>
+            </button>
+            <button type="button" onclick="quickLogin('docente@usa.edu.co')"
+              class="p-2.5 rounded-xl border border-slate-200 hover:border-usa-700 hover:bg-usa-50 text-left transition group">
+              <div class="text-xs font-bold text-usa-900 group-hover:text-usa-700">Docente</div>
+              <div class="text-[10px] text-slate-500 truncate">Consulta grupos</div>
+            </button>
+            <button type="button" onclick="quickLogin('carlos.laguna@usa.edu.co')"
+              class="p-2.5 rounded-xl border border-slate-200 hover:border-usa-700 hover:bg-usa-50 text-left transition group col-span-2 sm:col-span-2">
+              <div class="text-xs font-bold text-emerald-700">Estudiante (Carlos Laguna)</div>
+              <div class="text-[10px] text-slate-500 truncate">Estado de cuenta y matrícula propia</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISTA 2: APLICACIÓN PRINCIPAL (DASHBOARD + MÓDULOS) -->
+  <div id="app-view" class="hidden min-h-screen flex flex-col lg:flex-row">
+    
+    <!-- Barra Lateral (Sidebar) -->
+    <aside id="sidebar" class="w-full lg:w-64 bg-usa-950 text-white flex flex-col justify-between shrink-0 no-print">
+      <div>
+        <!-- Marca -->
+        <div class="p-5 flex items-center justify-between border-b border-white/10">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-amber-400 text-usa-950 flex items-center justify-center font-extrabold text-sm">USA</div>
+            <div>
+              <div class="font-bold text-sm tracking-tight">SIGAF</div>
+              <div class="text-[10px] text-blue-300">U. San Agustín</div>
+            </div>
+          </div>
+          <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-lg hover:bg-white/10">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Menú de Navegación Dinámico según RBAC -->
+        <nav id="sidebar-nav" class="p-3 space-y-1 hidden lg:block"></nav>
+      </div>
+
+      <!-- Perfil Activo y Cierre de Sesión -->
+      <div id="sidebar-footer" class="p-4 border-t border-white/10 hidden lg:block">
+        <div class="bg-white/5 rounded-xl p-3 mb-3">
+          <div class="flex items-center gap-2.5">
+            <div id="user-avatar" class="w-9 h-9 rounded-full bg-usa-700 flex items-center justify-center font-bold text-xs text-amber-300 shrink-0">AD</div>
+            <div class="min-w-0">
+              <p id="user-display-name" class="text-xs font-bold text-white truncate">Usuario</p>
+              <span id="user-display-role" class="inline-block text-[10px] px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-semibold mt-0.5">ROL</span>
+            </div>
+          </div>
+          <p id="user-last-login" class="text-[10px] text-blue-300/70 mt-2 truncate">Último acceso: Hoy</p>
+        </div>
+        <button onclick="logout()" class="w-full py-2 px-3 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-200 text-xs font-semibold flex items-center justify-center gap-2 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Cerrar Sesión</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Topbar -->
+      <header class="bg-white border-b border-slate-200 px-6 py-3.5 flex flex-wrap items-center justify-between gap-4 no-print">
+        <div>
+          <h2 id="page-title" class="text-lg sm:text-xl font-bold text-slate-900">Panel Principal</h2>
+          <p id="page-subtitle" class="text-xs text-slate-500">Período Académico Activo: <span class="font-semibold text-usa-800">2026-2</span> • NIT 860.987.654-3</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button onclick="resetDemoData()" title="Restaurar los 30 estudiantes, 60 obligaciones y 20 pagos iniciales"
+            class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-medium flex items-center gap-1.5 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Reiniciar Datos Demo</span>
+          </button>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> BD Conectada
+          </span>
+        </div>
+      </header>
+
+      <!-- Área Dinámica de Módulos -->
+      <main id="main-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6"></main>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN DE ROLES, PERMISOS (RBAC) Y DATOS INICIALES (SEED)
+    // =========================================================================
+    const STORAGE_KEY = 'sigaf_usa_db_v1';
+
+    const ROLES_CONFIG = {
+      ADMINISTRADOR: {
+        label: 'Administrador del Sistema',
+        badge: 'bg-purple-100 text-purple-800',
+        modules: ['dashboard', 'usuarios', 'oferta', 'estudiantes', 'matriculas', 'financiero', 'reportes', 'auditoria'],
+        canCreateUsers: true,
+        canManageStudents: true,
+        canManageMatriculas: true,
+        canRegisterPayments: true,
+        canVoidPayments: true,
+        canManageOferta: true
+      },
+      SECRETARIA: {
+        label: 'Secretaría Académica',
+        badge: 'bg-blue-100 text-blue-800',
+        modules: ['dashboard', 'oferta', 'estudiantes', 'matriculas'],
+        canCreateUsers: false,
+        canManageStudents: true,
+        canManageMatriculas: true,
+        canRegisterPayments: false,
+        canVoidPayments: false,
+        canManageOferta: true
+      },
+      TESORERIA: {
+        label: 'Tesorería / Financiero',
+        badge: 'bg-emerald-100 text-emerald-800',
+        modules: ['dashboard', 'financiero', 'reportes', 'auditoria'],
+        canCreateUsers: false,
+        canManageStudents: false,
+        canManageMatriculas: false,
+        canRegisterPayments: true,
+        canVoidPayments: true,
+        canManageOferta: false
+      },
+      DOCENTE: {
+        label: 'Docente',
+        badge: 'bg-amber-100 text-amber-800',
+        modules: ['dashboard', 'oferta'],
+        canCreateUsers: false,
+        canManageStudents: false,
+        canManageMatriculas: false,
+        canRegisterPayments: false,
+        canVoidPayments: false,
+        canManageOferta: false
+      },
+      ESTUDIANTE: {
+        label: 'Estudiante',
+        badge: 'bg-teal-100 text-teal-800',
+        modules: ['mi_portal'],
+        canCreateUsers: false,
+        canManageStudents: false,
+        canManageMatriculas: false,
+        canRegisterPayments: false,
+        canVoidPayments: false,
+        canManageOferta: false
+      }
+    };
+
+    const MENU_ITEMS = [
+      { id: 'dashboard', label: 'Panel Principal', icon: 'layout-dashboard' },
+      { id: 'mi_portal', label: 'Mi Estado de Cuenta', icon: 'wallet' },
+      { id: 'usuarios', label: 'Usuarios y Roles', icon: 'shield' },
+      { id: 'oferta', label: 'Oferta Académica', icon: 'graduation-cap' },
+      { id: 'estudiantes', label: 'Estudiantes', icon: 'users' },
+      { id: 'matriculas', label: 'Matrículas', icon: 'file-check-2' },
+      { id: 'financiero', label: 'Obligaciones y Pagos', icon: 'credit-card' },
+      { id: 'reportes', label: 'Cartera y 10 Reportes', icon: 'bar-chart-3' },
+      { id: 'auditoria', label: 'Auditoría del Sistema', icon: 'history' }
+    ];
+
+    // Generador de datos iniciales consistentes (5 usuarios, 3 programas, 1 período, 30 estudiantes, 30 matrículas, 60 obligaciones, 20 pagos)
+    function buildSeedDatabase() {
+      const usuarios = [
+        { id: 1, rol: 'ADMINISTRADOR', doc: '1070900001', nombres: 'Laura', apellidos: 'Méndez', email: 'admin@usa.edu.co', pass: 'Admin2026*', activo: true, ultimoAcceso: '2026-11-27 08:15' },
+        { id: 2, rol: 'SECRETARIA', doc: '1070900002', nombres: 'Juan Sebastián', apellidos: 'Dimas', email: 'secretaria@usa.edu.co', pass: 'Secre2026*', activo: true, ultimoAcceso: '2026-11-27 09:00' },
+        { id: 3, rol: 'TESORERIA', doc: '1070900003', nombres: 'Brayan Santiago', apellidos: 'Ángel', email: 'tesoreria@usa.edu.co', pass: 'Teso2026*', activo: true, ultimoAcceso: '2026-11-27 09:30' },
+        { id: 4, rol: 'DOCENTE', doc: '1070900004', nombres: 'Andrés Felipe', apellidos: 'Gómez', email: 'docente@usa.edu.co', pass: 'Doc2026*', activo: true, ultimoAcceso: '2026-11-26 16:40' },
+        { id: 5, rol: 'ESTUDIANTE', doc: '1070100101', nombres: 'Carlos Andrés', apellidos: 'Laguna', email: 'carlos.laguna@usa.edu.co', pass: 'Est2026*', activo: true, estudianteId: 1, ultimoAcceso: '2026-11-27 10:12' }
+      ];
+
+      const programas = [
+        { id: 1, codigo: 'ING-SIS', nombre: 'Ingeniería de Sistemas e Informática', creditos: 160, valorMatricula: 3200000, activo: true },
+        { id: 2, codigo: 'ADM-EMP', nombre: 'Administración de Empresas', creditos: 145, valorMatricula: 2600000, activo: true },
+        { id: 3, codigo: 'CON-PUB', nombre: 'Contaduría Pública', creditos: 150, valorMatricula: 2400000, activo: true }
+      ];
+
+      const periodos = [
+        { id: 1, codigo: '2026-2', nombre: 'Segundo Semestre 2026', fechaInicio: '2026-08-01', fechaFin: '2026-12-15', activo: true }
+      ];
+
+      const nombresBase = [
+        ['Carlos Andrés', 'Laguna'], ['Sofía', 'Méndez'], ['Valentina', 'Rojas'], ['Mateo', 'Castañeda'],
+        ['Camila', 'Torres'], ['Sebastián', 'Vargas'], ['Mariana', 'Pineda'], ['Nicolás', 'Herrera'],
+        ['Isabella', 'Morales'], ['Daniel', 'Gutiérrez'], ['Valeria', 'Castro'], ['Samuel', 'Ortiz'],
+        ['Gabriela', 'Silva'], ['Alejandro', 'Reyes'], ['Natalia', 'Mendoza'], ['David', 'Jiménez'],
+        ['Paula', 'Navarro'], ['Santiago', 'Ríos'], ['Laura', 'Salazar'], ['Julián', 'Córdoba'],
+        ['Daniela', 'Peña'], ['Felipe', 'Suárez'], ['Manuela', 'Quintero'], ['Esteban', 'Duarte'],
+        ['Sara', 'Cardona'], ['Cristian', 'Buitrago'], ['Andrea', 'Mejía'], ['Kevin', 'Lozano'],
+        ['Lucía', 'Pardo'], ['Andrés', 'Bermúdez']
+      ];
+
+      const estudiantes = [];
+      const matriculas = [];
+      const obligaciones = [];
+      const pagos = [];
+
+      let oblIdCounter = 1;
+      let pagoIdCounter = 1;
+
+      nombresBase.forEach((par, idx) => {
+        const id = idx + 1;
+        const progId = (idx % 3) + 1;
+        const prog = programas.find(p => p.id === progId);
+        const docNum = String(1070100100 + id);
+        const codEst = `20262${String(id).padStart(3, '0')}`;
+        const email = `${par[0].split(' ')[0].toLowerCase()}.${par[1].toLowerCase()}${id}@usa.edu.co`;
+
+        estudiantes.push({
+          id,
+          tipoDoc: 'CC',
+          numDoc: docNum,
+          nombres: par[0],
+          apellidos: par[1],
+          fechaNacimiento: `200${idx % 6}-0${(idx % 8) + 1}-15`,
+          direccion: `Calle ${10 + id} # ${5 + (id % 20)} - ${12 + id}, Girardot`,
+          telefono: `310${String(4000000 + id * 137)}`,
+          email: id === 1 ? 'carlos.laguna@usa.edu.co' : email,
+          programaId: progId,
+          estado: 'ACTIVO'
+        });
+
+        // 1 Matrícula por estudiante (30 en total)
+        const numMatricula = `MAT-20262-${String(id).padStart(4, '0')}`;
+        const descuento = idx % 5 === 0 ? Math.round(prog.valorMatricula * 0.05) : 0; // 5% pronto pago en algunos
+        const valorNeto = prog.valorMatricula - descuento;
+
+        matriculas.push({
+          id,
+          numeroMatricula: numMatricula,
+          estudianteId: id,
+          programaId: progId,
+          periodoId: 1,
+          fecha: '2026-07-20',
+          valorBruto: prog.valorMatricula,
+          descuento,
+          valorTotal: valorNeto,
+          estado: 'ACTIVA'
+        });
+
+        // 2 Obligaciones por estudiante (60 en total):
+        // Obligación 1: Derecho de Matrícula (70% del valor)
+        // Obligación 2: Cuota Académica / Pensión Semestral (30% del valor)
+        const valorObl1 = Math.round(valorNeto * 0.7);
+        const valorObl2 = valorNeto - valorObl1;
+
+        const obl1 = {
+          id: oblIdCounter++,
+          matriculaId: id,
+          estudianteId: id,
+          periodoId: 1,
+          concepto: 'Matrícula Académica 2026-2',
+          valorOriginal: valorObl1,
+          valorPagado: 0,
+          saldo: valorObl1,
+          fechaVencimiento: '2026-08-10',
+          estado: 'PENDIENTE'
+        };
+
+        // Algunas obligaciones 2 tienen fecha vencida para demostrar cartera en mora
+        const estaVencida = idx >= 20 && idx <= 25;
+        const obl2 = {
+          id: oblIdCounter++,
+          matriculaId: id,
+          estudianteId: id,
+          periodoId: 1,
+          concepto: 'Cuota Financiación Semestral 2026-2',
+          valorOriginal: valorObl2,
+          valorPagado: 0,
+          saldo: valorObl2,
+          fechaVencimiento: estaVencida ? '2026-10-15' : '2026-12-05',
+          estado: estaVencida ? 'VENCIDO' : 'PENDIENTE'
+        };
+
+        // Generar exactamente 20 pagos distribuidos en los primeros estudiantes
+        if (idx < 14) {
+          // Pago completo de la obligación 1 (14 pagos)
+          obl1.valorPagado = valorObl1;
+          obl1.saldo = 0;
+          obl1.estado = 'PAGADO';
+          pagos.push({
+            id: pagoIdCounter++,
+            recibo: `REC-2026-${String(pagoIdCounter).padStart(5, '0')}`,
+            obligacionId: obl1.id,
+            estudianteId: id,
+            monto: valorObl1,
+            fecha: `2026-08-0${(idx % 8) + 1} 10:30`,
+            metodo: idx % 2 === 0 ? 'Transferencia PSE' : 'Ventanilla Bancaria',
+            usuarioRegistro: 'tesoreria@usa.edu.co',
+            estado: 'CONFIRMADO',
+            motivoAnulacion: ''
+          });
+        }
+
+        if (idx < 6) {
+          // Abono parcial o pago total de obligación 2 (6 pagos adicionales = 20 pagos totales)
+          const esParcial = idx % 2 === 1;
+          const montoAbono = esParcial ? Math.round(valorObl2 * 0.5) : valorObl2;
+          obl2.valorPagado = montoAbono;
+          obl2.saldo = valorObl2 - montoAbono;
+          obl2.estado = esParcial ? 'PAGO PARCIAL' : 'PAGADO';
+          pagos.push({
+            id: pagoIdCounter++,
+            recibo: `REC-2026-${String(pagoIdCounter).padStart(5, '0')}`,
+            obligacionId: obl2.id,
+            estudianteId: id,
+            monto: montoAbono,
+            fecha: `2026-09-1${idx + 1} 14:20`,
+            metodo: 'Tarjeta Débito / PSE',
+            usuarioRegistro: 'tesoreria@usa.edu.co',
+            estado: 'CONFIRMADO',
+            motivoAnulacion: ''
+          });
+        }
+
+        obligaciones.push(obl1, obl2);
+      });
+
+      const auditoria = [
+        { id: 1, fecha: '2026-11-27 08:00:00', usuario: 'admin@usa.edu.co', modulo: 'Sistema', operacion: 'INICIALIZACION', registro: 'BD-SIGAF', detalle: 'Carga inicial de estructura relacional y datos maestros 2026-2.' },
+        { id: 2, fecha: '2026-11-27 09:15:12', usuario: 'secretaria@usa.edu.co', modulo: 'Matrículas', operacion: 'CREACION', registro: 'MAT-20262-0001', detalle: 'Matrícula generada para Carlos Andrés Laguna en Ingeniería de Sistemas.' },
+        { id: 3, fecha: '2026-11-27 09:35:40', usuario: 'tesoreria@usa.edu.co', modulo: 'Pagos', operacion: 'RECAUDO', registro: 'REC-2026-00002', detalle: 'Pago registrado por $2.128.000 COP a obligación de matrícula.' }
+      ];
+
+      return { usuarios, programas, periodos, estudiantes, matriculas, obligaciones, pagos, auditoria };
+    }
+
+    // =========================================================================
+    // 2. GESTIÓN DEL ESTADO EN LOCALSTORAGE
+    // =========================================================================
+    let db = null;
+    let currentUser = null;
+    let currentModule = 'dashboard';
+    let failedAttempts = 0;
+    let lockUntil = 0;
+
+    function loadDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        db = buildSeedDatabase();
+        saveDB();
+      } else {
+        db = JSON.parse(raw);
+      }
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function resetDemoData() {
+      db = buildSeedDatabase();
+      saveDB();
+      logAudit('Sistema', 'REINICIO_DEMO', 'BD-Completa', 'Restauración de los 30 estudiantes, 60 obligaciones y 20 pagos de prueba.');
+      showToast('Datos iniciales restaurados correctamente.', 'success');
+      renderCurrentModule();
+    }
+
+    function logAudit(modulo, operacion, registro, detalle) {
+      const now = new Date();
+      const fechaStr = now.toISOString().replace('T', ' ').substring(0, 19);
+      db.auditoria.unshift({
+        id: db.auditoria.length + 1,
+        fecha: fechaStr,
+        usuario: currentUser ? currentUser.email : 'sistema@usa.edu.co',
+        modulo,
+        operacion,
+        registro,
+        detalle
+      });
+      saveDB();
+    }
+
+    // =========================================================================
+    // 3. UTILIDADES DE FORMATO Y UI
+    // =========================================================================
+    function formatCOP(val) {
+      return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(val || 0);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-red-600 text-white border-red-700',
+        warning: 'bg-amber-500 text-slate-950 border-amber-600',
+        info: 'bg-usa-900 text-white border-usa-800'
+      };
+      const icons = { success: 'check-circle', error: 'alert-circle', warning: 'alert-triangle', info: 'info' };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium transform transition-all duration-300 ${colors[type]}`;
+      el.innerHTML = `<i data-lucide="${icons[type]}" class="w-5 h-5 shrink-0"></i><span class="flex-1">${message}</span>`;
+      container.appendChild(el);
+      lucide.createIcons();
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-10px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3800);
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 4. AUTENTICACIÓN Y SEGURIDAD (RBAC + BLOQUEO POR INTENTOS FALLIDOS)
+    // =========================================================================
+    function quickLogin(email) {
+      const user = db.usuarios.find(u => u.email === email);
+      if (user) {
+        document.getElementById('login-email').value = user.email;
+        document.getElementById('login-password').value = user.pass;
+        completeLogin(user);
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const now = Date.now();
+      if (now < lockUntil) {
+        const secs = Math.ceil((lockUntil - now) / 1000);
+        showToast(`Acceso bloqueado temporalmente. Intenta en ${secs}s.`, 'error');
+        return;
+      }
+
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value;
+
+      const user = db.usuarios.find(u => u.email.toLowerCase() === email && u.pass === pass);
+      if (!user) {
+        failedAttempts++;
+        logAudit('Autenticación', 'INTENTO_FALLIDO', email || 'desconocido', `Intento fallido #${failedAttempts} de inicio de sesión.`);
+        if (failedAttempts >= 3) {
+          lockUntil = Date.now() + 20000; // 20 segundos de bloqueo demostrativo
+          failedAttempts = 0;
+          document.getElementById('login-lock-alert').classList.remove('hidden');
+          showToast('Cuenta bloqueada por 20 segundos tras 3 intentos fallidos.', 'error');
+        } else {
+          showToast(`Credenciales inválidas. Intento ${failedAttempts} de 3.`, 'error');
+        }
+        return;
+      }
+
+      if (!user.activo) {
+        showToast('Este usuario se encuentra desactivado. Contacte al Administrador.', 'error');
+        return;
+      }
+
+      document.getElementById('login-lock-alert').classList.add('hidden');
+      failedAttempts = 0;
+      completeLogin(user);
+    }
+
+    function completeLogin(user) {
+      const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 16);
+      user.ultimoAcceso = nowStr;
+      currentUser = user;
+      saveDB();
+
+      logAudit('Autenticación', 'INICIO_SESION', user.email, `Acceso exitoso con perfil ${user.rol}.`);
+
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+
+      // Configurar perfil en sidebar
+      document.getElementById('user-avatar').textContent = `${user.nombres[0]}${user.apellidos[0]}`;
+      document.getElementById('user-display-name').textContent = `${user.nombres} ${user.apellidos}`;
+      document.getElementById('user-display-role').textContent = ROLES_CONFIG[user.rol].label;
+      document.getElementById('user-last-login').textContent = `Último acceso: ${user.ultimoAcceso}`;
+
+      const allowedModules = ROLES_CONFIG[user.rol].modules;
+      currentModule = allowedModules[0];
+      renderSidebar();
+      renderCurrentModule();
+      showToast(`Bienvenido(a), ${user.nombres} (${ROLES_CONFIG[user.rol].label})`, 'success');
+    }
+
+    function logout() {
+      if (currentUser) {
+        logAudit('Autenticación', 'CIERRE_SESION', currentUser.email, 'Cierre de sesión voluntario.');
+      }
+      currentUser = null;
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('login-password').value = '';
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('sidebar-nav').classList.toggle('hidden');
+      document.getElementById('sidebar-footer').classList.toggle('hidden');
+    }
+
+    function renderSidebar() {
+      const nav = document.getElementById('sidebar-nav');
+      const allowed = ROLES_CONFIG[currentUser.rol].modules;
+      nav.innerHTML = MENU_ITEMS.filter(m => allowed.includes(m.id)).map(item => {
+        const active = item.id === currentModule;
+        return `
+          <button onclick="navigateTo('${item.id}')"
+            class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition ${
+              active ? 'bg-usa-700 text-white shadow-sm' : 'text-blue-200 hover:bg-white/10 hover:text-white'
+            }">
+            <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0 ${active ? 'text-amber-300' : ''}"></i>
+            <span>${item.label}</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function navigateTo(moduleId) {
+      const allowed = ROLES_CONFIG[currentUser.rol].modules;
+      if (!allowed.includes(moduleId)) {
+        logAudit('Seguridad', 'ACCESO_DENEGADO', moduleId, `Intento no autorizado al módulo ${moduleId}.`);
+        showToast('Acceso denegado: tu perfil no tiene permisos para este módulo.', 'error');
+        return;
+      }
+      currentModule = moduleId;
+      renderSidebar();
+      renderCurrentModule();
+    }
+
+    function renderCurrentModule() {
+      const titles = {
+        dashboard: 'Panel Principal Institucional',
+        mi_portal: 'Portal del Estudiante — Estado de Cuenta',
+        usuarios: 'Administración de Usuarios y Roles (RBAC)',
+        oferta: 'Oferta Académica y Períodos Lectivos',
+        estudiantes: 'Gestión de Estudiantes',
+        matriculas: 'Gestión de Matrículas Académicas',
+        financiero: 'Módulo Financiero — Obligaciones y Pagos',
+        reportes: 'Cartera y los 10 Reportes Financieros',
+        auditoria: 'Bitácora de Auditoría del Sistema'
+      };
+      document.getElementById('page-title').textContent = titles[currentModule] || 'SIGAF';
+      const main = document.getElementById('main-content');
+
+      switch (currentModule) {
+        case 'dashboard': renderDashboard(main); break;
+        case 'mi_portal': renderStudentPortal(main); break;
+        case 'usuarios': renderUsuarios(main); break;
+        case 'oferta': renderOferta(main); break;
+        case 'estudiantes': renderEstudiantes(main); break;
+        case 'matriculas': renderMatriculas(main); break;
+        case 'financiero': renderFinanciero(main); break;
+        case 'reportes': renderReportes(main); break;
+        case 'auditoria': renderAuditoria(main); break;
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // MÓDULO 1: DASHBOARD PRINCIPAL
+    // =========================================================================
+    function renderDashboard(container) {
+      const estActivos = db.estudiantes.filter(e => e.estado === 'ACTIVO').length;
+      const matActivas = db.matriculas.filter(m => m.estado === 'ACTIVA').length;
+      const totalRecaudado = db.pagos.filter(p => p.estado === 'CONFIRMADO').reduce((s, p) => s + p.monto, 0);
+      const carteraPendiente = db.obligaciones.filter(o => o.estado !== 'ANULADO').reduce((s, o) => s + o.saldo, 0);
+      const enMoraCount = db.obligaciones.filter(o => o.estado === 'VENCIDO' && o.saldo > 0).length;
+
+      // Distribución por programa
+      const progStats = db.programas.map(p => {
+        const count = db.estudiantes.filter(e => e.programaId === p.id && e.estado === 'ACTIVO').length;
+        const pct = estActivos ? Math.round((count / estActivos) * 100) : 0;
+        return { ...p, count, pct };
+      });
+
+      container.innerHTML = `
+        <!-- Tarjetas KPI -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Estudiantes Activos</span>
+              <div class="w-9 h-9 rounded-xl bg-blue-50 text-usa-700 flex items-center justify-center">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900">${estActivos}</div>
+            <p class="text-xs text-emerald-600 font-medium mt-1">Registrados en base relacional</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Matrículas 2026-2</span>
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                <i data-lucide="file-check-2" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="text-2xl font-extrabold text-slate-900">${matActivas}</div>
+            <p class="text-xs text-slate-500 mt-1">100% con obligaciones generadas</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Total Recaudado</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="text-2xl font-extrabold text-emerald-700">${formatCOP(totalRecaudado)}</div>
+            <p class="text-xs text-slate-500 mt-1">${db.pagos.filter(p => p.estado === 'CONFIRMADO').length} comprobantes confirmados</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold text-slate-500 uppercase">Cartera Pendiente</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+              </div>
+            </div>
+            <div class="text-2xl font-extrabold text-amber-700">${formatCOP(carteraPendiente)}</div>
+            <p class="text-xs text-red-600 font-semibold mt-1">${enMoraCount} obligaciones vencidas en mora</p>
+          </div>
+        </div>
+
+        <!-- Gráficos / Distribución y Últimos Pagos -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-sm mb-1">Distribución por Programa Académico</h3>
+            <p class="text-xs text-slate-500 mb-5">Población estudiantil activa por facultad</p>
+            <div class="space-y-4">
+              ${progStats.map(p => `
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-slate-700">${p.nombre}</span>
+                    <span class="text-usa-800">${p.count} est. (${p.pct}%)</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-usa-800 rounded-full" style="width: ${p.pct}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="mt-6 pt-5 border-t border-slate-100">
+              <h4 class="text-xs font-bold text-slate-700 uppercase mb-2">Guía Rápida de Sustentación</h4>
+              <ul class="text-xs text-slate-600 space-y-1.5">
+                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-usa-700"></span> Crea un estudiante en <b>Estudiantes</b>.</li>
+                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-usa-700"></span> Matricúlalo en <b>Matrículas</b> (genera cargos).</li>
+                <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-usa-700"></span> Registra abonos en <b>Obligaciones y Pagos</b>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">Últimos Pagos Registrados</h3>
+                <p class="text-xs text-slate-500">Operaciones financieras recientes auditadas</p>
+              </div>
+              ${ROLES_CONFIG[currentUser.rol].modules.includes('financiero') ? `
+                <button onclick="navigateTo('financiero')" class="text-xs font-semibold text-usa-700 hover:underline">Ver todos →</button>
+              ` : ''}
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase">
+                    <th class="py-2.5 px-3">Recibo</th>
+                    <th class="py-2.5 px-3">Estudiante</th>
+                    <th class="py-2.5 px-3">Método</th>
+                    <th class="py-2.5 px-3">Monto</th>
+                    <th class="py-2.5 px-3">Estado</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-xs">
+                  ${db.pagos.slice(-6).reverse().map(p => {
+                    const est = db.estudiantes.find(e => e.id === p.estudianteId);
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-mono font-semibold text-usa-900">${p.recibo}</td>
+                        <td class="py-2.5 px-3 font-medium text-slate-800">${est ? est.nombres + ' ' + est.apellidos : 'N/A'}</td>
+                        <td class="py-2.5 px-3 text-slate-500">${p.metodo}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-900">${formatCOP(p.monto)}</td>
+                        <td class="py-2.5 px-3">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.estado === 'CONFIRMADO' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                            ${p.estado}
+                          </span>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MÓDULO ESTUDIANTE (RN10: SOLO CONSULTA SU PROPIA INFORMACIÓN)
+    // =========================================================================
+    function renderStudentPortal(container) {
+      const est = db.estudiantes.find(e => e.id === (currentUser.estudianteId || 1));
+      const prog = db.programas.find(p => p.id === est.programaId);
+      const misObl = db.obligaciones.filter(o => o.estudianteId === est.id);
+      const misPagos = db.pagos.filter(p => p.estudianteId === est.id);
+      const saldoTotal = misObl.filter(o => o.estado !== 'ANULADO').reduce((s, o) => s + o.saldo, 0);
+
+      container.innerHTML = `
+        <div class="bg-usa-900 text-white rounded-2xl p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-amber-300 font-bold">Ficha Académica del Estudiante</span>
+            <h3 class="text-xl font-bold mt-1">${est.nombres} ${est.apellidos}</h3>
+            <p class="text-xs text-blue-200 mt-1">Documento: ${est.tipoDoc} ${est.numDoc} • Programa: <b>${prog.nombre}</b></p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-4 border border-white/15">
+            <div class="text-xs text-blue-200">Saldo Total Pendiente</div>
+            <div class="text-2xl font-extrabold text-amber-300">${formatCOP(saldoTotal)}</div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h4 class="font-bold text-slate-900 text-sm mb-4">Mis Obligaciones Financieras (Período 2026-2)</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <th class="py-3 px-3">Concepto</th>
+                  <th class="py-3 px-3">Vencimiento</th>
+                  <th class="py-3 px-3">Valor Original</th>
+                  <th class="py-3 px-3">Abonado</th>
+                  <th class="py-3 px-3">Saldo</th>
+                  <th class="py-3 px-3">Estado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${misObl.map(o => `
+                  <tr>
+                    <td class="py-3 px-3 font-semibold text-slate-800">${o.concepto}</td>
+                    <td class="py-3 px-3 text-slate-600">${o.fechaVencimiento}</td>
+                    <td class="py-3 px-3">${formatCOP(o.valorOriginal)}</td>
+                    <td class="py-3 px-3 text-emerald-700 font-semibold">${formatCOP(o.valorPagado)}</td>
+                    <td class="py-3 px-3 font-bold text-slate-900">${formatCOP(o.saldo)}</td>
+                    <td class="py-3 px-3">${renderEstadoObligacionBadge(o.estado)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h4 class="font-bold text-slate-900 text-sm mb-4">Historial de Comprobantes de Pago</h4>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <th class="py-3 px-3">Recibo</th>
+                  <th class="py-3 px-3">Fecha</th>
+                  <th class="py-3 px-3">Método</th>
+                  <th class="py-3 px-3">Monto</th>
+                  <th class="py-3 px-3">Comprobante</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${misPagos.map(p => `
+                  <tr>
+                    <td class="py-3 px-3 font-mono font-bold text-usa-900">${p.recibo}</td>
+                    <td class="py-3 px-3">${p.fecha}</td>
+                    <td class="py-3 px-3">${p.metodo}</td>
+                    <td class="py-3 px-3 font-bold text-emerald-700">${formatCOP(p.monto)}</td>
+                    <td class="py-3 px-3">
+                      <button onclick="verComprobante(${p.id})" class="px-2.5 py-1 rounded-lg bg-usa-50 text-usa-800 hover:bg-usa-100 font-semibold">Ver Recibo</button>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // MÓDULO 2: ADMINISTRACIÓN DE USUARIOS Y ROLES (SOLO ADMIN)
+    // =========================================================================
+    function renderUsuarios(container) {
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+            <h3 class="font-bold text-slate-900 text-sm mb-1">Crear Nuevo Usuario</h3>
+            <p class="text-xs text-slate-500 mb-4">Asignación de perfil RBAC y credenciales cifradas</p>
+            <form onsubmit="crearUsuario(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Documento</label>
+                <input type="text" id="usr-doc" required class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-usa-700">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Nombres</label>
+                  <input type="text" id="usr-nombres" required class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-usa-700">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Apellidos</label>
+                  <input type="text" id="usr-apellidos" required class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-usa-700">
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Correo Institucional</label>
+                <input type="email" id="usr-email" required placeholder="usuario@usa.edu.co" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-usa-700">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Rol / Perfil RBAC</label>
+                <select id="usr-rol" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-usa-700">
+                  <option value="ADMINISTRADOR">Administrador del Sistema</option>
+                  <option value="SECRETARIA">Secretaría Académica</option>
+                  <option value="TESORERIA">Tesorería / Financiero</option>
+                  <option value="DOCENTE">Docente</option>
+                  <option value="ESTUDIANTE">Estudiante</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Contraseña Inicial</label>
+                <input type="password" id="usr-pass" required value="Usa2026*" class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-usa-700">
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-usa-900 hover:bg-usa-800 text-white font-semibold transition">
+                Guardar Usuario
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-sm mb-4">Usuarios Registrados en el Sistema</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                    <th class="py-2.5 px-3">Usuario</th>
+                    <th class="py-2.5 px-3">Correo</th>
+                    <th class="py-2.5 px-3">Rol RBAC</th>
+                    <th class="py-2.5 px-3">Estado</th>
+                    <th class="py-2.5 px-3 text-right">Acción</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${db.usuarios.map(u => `
+                    <tr>
+                      <td class="py-3 px-3 font-semibold text-slate-800">${u.nombres} ${u.apellidos}<div class="text-[10px] text-slate-400">Doc: ${u.doc}</div></td>
+                      <td class="py-3 px-3 text-slate-600">${u.email}</td>
+                      <td class="py-3 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${ROLES_CONFIG[u.rol].badge}">${u.rol}</span></td>
+                      <td class="py-3 px-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${u.activo ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                          ${u.activo ? 'ACTIVO' : 'INACTIVO'}
+                        </span>
+                      </td>
+                      <td class="py-3 px-3 text-right">
+                        <button onclick="toggleUsuarioEstado(${u.id})" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-semibold text-slate-700">
+                          ${u.activo ? 'Desactivar' : 'Activar'}
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function crearUsuario(e) {
+      e.preventDefault();
+      if (!ROLES_CONFIG[currentUser.rol].canCreateUsers) {
+        showToast('No tienes permisos para crear usuarios.', 'error');
+        return;
+      }
+      const doc = document.getElementById('usr-doc').value.trim();
+      const nombres = document.getElementById('usr-nombres').value.trim();
+      const apellidos = document.getElementById('usr-apellidos').value.trim();
+      const email = document.getElementById('usr-email').value.trim().toLowerCase();
+      const rol = document.getElementById('usr-rol').value;
+      const pass = document.getElementById('usr-pass').value;
+
+      if (db.usuarios.some(u => u.email === email || u.doc === doc)) {
+        showToast('Ya existe un usuario con ese documento o correo.', 'error');
+        return;
+      }
+
+      db.usuarios.push({
+        id: db.usuarios.length + 1,
+        rol, doc, nombres, apellidos, email, pass, activo: true, ultimoAcceso: 'Sin acceso'
+      });
+      saveDB();
+      logAudit('Usuarios', 'CREACION_USUARIO', email, `Usuario creado con rol ${rol}.`);
+      showToast('Usuario creado exitosamente.', 'success');
+      renderCurrentModule();
+    }
+
+    function toggleUsuarioEstado(id) {
+      const u = db.usuarios.find(x => x.id === id);
+      if (!u || u.email === currentUser.email) {
+        showToast('No puedes desactivar tu propio usuario activo.', 'warning');
+        return;
+      }
+      u.activo = !u.activo;
+      saveDB();
+      logAudit('Usuarios', 'CAMBIO_ESTADO', u.email, `Estado cambiado a ${u.activo ? 'ACTIVO' : 'INACTIVO'}.`);
+      showToast(`Usuario ${u.activo ? 'activado' : 'desactivado'}.`, 'info');
+      renderCurrentModule();
+    }
+
+    // =========================================================================
+    // MÓDULO 3: OFERTA ACADÉMICA Y PERÍODOS
+    // =========================================================================
+    function renderOferta(container) {
+      const canEdit = ROLES_CONFIG[currentUser.rol].canManageOferta;
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          ${canEdit ? `
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+              <h3 class="font-bold text-slate-900 text-sm mb-1">Nuevo Programa Académico</h3>
+              <p class="text-xs text-slate-500 mb-4">Configuración de oferta y valor base de matrícula</p>
+              <form onsubmit="crearPrograma(event)" class="space-y-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Código Programa</label>
+                  <input type="text" id="prog-cod" required placeholder="Ej. DER-01" class="w-full px-3 py-2 rounded-xl border border-slate-300 uppercase">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Nombre del Programa</label>
+                  <input type="text" id="prog-nombre" required placeholder="Ej. Derecho" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Créditos Totales</label>
+                    <input type="number" id="prog-cred" required value="160" min="60" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Valor Matrícula (COP)</label>
+                    <input type="number" id="prog-valor" required value="2800000" min="500000" step="50000" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-usa-900 hover:bg-usa-800 text-white font-semibold">Registrar Programa</button>
+              </form>
+            </div>
+          ` : ''}
+
+          <div class="${canEdit ? 'lg:col-span-2' : 'lg:col-span-3'} bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-sm mb-4">Programas Académicos Ofertados</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                    <th class="py-2.5 px-3">Código</th>
+                    <th class="py-2.5 px-3">Programa</th>
+                    <th class="py-2.5 px-3">Créditos</th>
+                    <th class="py-2.5 px-3">Valor Matrícula</th>
+                    <th class="py-2.5 px-3">Estado</th>
+                    ${canEdit ? '<th class="py-2.5 px-3 text-right">Acción</th>' : ''}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${db.programas.map(p => `
+                    <tr>
+                      <td class="py-3 px-3 font-mono font-bold text-usa-900">${p.codigo}</td>
+                      <td class="py-3 px-3 font-semibold text-slate-800">${p.nombre}</td>
+                      <td class="py-3 px-3">${p.creditos} créd.</td>
+                      <td class="py-3 px-3 font-bold text-slate-900">${formatCOP(p.valorMatricula)}</td>
+                      <td class="py-3 px-3">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.activo ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                          ${p.activo ? 'ACTIVO' : 'INACTIVO'}
+                        </span>
+                      </td>
+                      ${canEdit ? `
+                        <td class="py-3 px-3 text-right">
+                          <button onclick="toggleProgramaEstado(${p.id})" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-semibold">
+                            ${p.activo ? 'Desactivar' : 'Activar'}
+                          </button>
+                        </td>
+                      ` : ''}
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function crearPrograma(e) {
+      e.preventDefault();
+      const codigo = document.getElementById('prog-cod').value.trim().toUpperCase();
+      const nombre = document.getElementById('prog-nombre').value.trim();
+      const creditos = parseInt(document.getElementById('prog-cred').value, 10);
+      const valorMatricula = parseInt(document.getElementById('prog-valor').value, 10);
+
+      if (db.programas.some(p => p.codigo === codigo)) {
+        showToast('Ya existe un programa con ese código.', 'error');
+        return;
+      }
+      db.programas.push({ id: db.programas.length + 1, codigo, nombre, creditos, valorMatricula, activo: true });
+      saveDB();
+      logAudit('Oferta Académica', 'CREACION_PROGRAMA', codigo, `Programa ${nombre} creado.`);
+      showToast('Programa académico creado.', 'success');
+      renderCurrentModule();
+    }
+
+    function toggleProgramaEstado(id) {
+      const p = db.programas.find(x => x.id === id);
+      p.activo = !p.activo;
+      saveDB();
+      logAudit('Oferta Académica', 'ESTADO_PROGRAMA', p.codigo, `Programa marcado como ${p.activo ? 'ACTIVO' : 'INACTIVO'} (Regla RN03).`);
+      showToast(`Programa ${p.activo ? 'activado' : 'desactivado'}.`, 'info');
+      renderCurrentModule();
+    }
+
+    // =========================================================================
+    // MÓDULO 4: GESTIÓN DE ESTUDIANTES (RN01: VALIDACIÓN DE DUPLICADOS)
+    // =========================================================================
+    let studentSearchQuery = '';
+
+    function renderEstudiantes(container) {
+      const filtered = db.estudiantes.filter(e => {
+        const q = studentSearchQuery.toLowerCase();
+        return !q || e.numDoc.includes(q) || `${e.nombres} ${e.apellidos}`.toLowerCase().includes(q) || e.email.toLowerCase().includes(q);
+      });
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Formulario Registro Estudiante -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+            <h3 class="font-bold text-slate-900 text-sm mb-1">Registrar Nuevo Estudiante</h3>
+            <p class="text-xs text-slate-500 mb-4">Validación automática de unicidad (Regla RN01)</p>
+            <form onsubmit="registrarEstudiante(event)" class="space-y-3 text-xs">
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Tipo Doc.</label>
+                  <select id="est-tipodoc" class="w-full px-2.5 py-2 rounded-xl border border-slate-300">
+                    <option value="CC">CC</option>
+                    <option value="TI">TI</option>
+                    <option value="CE">CE</option>
+                  </select>
+                </div>
+                <div class="col-span-2">
+                  <label class="block font-semibold text-slate-700 mb-1">Número Documento</label>
+                  <input type="text" id="est-numdoc" required placeholder="Ej. 1070998877" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Nombres</label>
+                  <input type="text" id="est-nombres" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Apellidos</label>
+                  <input type="text" id="est-apellidos" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Correo Electrónico</label>
+                <input type="email" id="est-email" required placeholder="estudiante@usa.edu.co" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Teléfono</label>
+                  <input type="text" id="est-tel" required placeholder="3100000000" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Programa Base</label>
+                  <select id="est-prog" class="w-full px-2.5 py-2 rounded-xl border border-slate-300">
+                    ${db.programas.filter(p => p.activo).map(p => `<option value="${p.id}">${p.codigo} - ${p.nombre}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-usa-900 hover:bg-usa-800 text-white font-semibold shadow-sm transition">
+                Guardar Estudiante
+              </button>
+            </form>
+          </div>
+
+          <!-- Listado y Búsqueda -->
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm">Directorio de Estudiantes (${filtered.length})</h3>
+                <p class="text-xs text-slate-500">Consulta histórica, estado académico y financiero</p>
+              </div>
+              <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                <input type="text" value="${studentSearchQuery}" oninput="filtrarEstudiantes(this.value)" placeholder="Buscar por documento o nombre..."
+                  class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-xs outline-none focus:border-usa-700">
+              </div>
+            </div>
+
+            <div class="overflow-x-auto max-h-[520px] custom-scrollbar">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 bg-slate-50 z-10">
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                    <th class="py-2.5 px-3">Documento</th>
+                    <th class="py-2.5 px-3">Estudiante</th>
+                    <th class="py-2.5 px-3">Programa</th>
+                    <th class="py-2.5 px-3">Estado</th>
+                    <th class="py-2.5 px-3 text-right">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${filtered.map(e => {
+                    const prog = db.programas.find(p => p.id === e.programaId);
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-mono font-semibold text-slate-700">${e.tipoDoc} ${e.numDoc}</td>
+                        <td class="py-2.5 px-3">
+                          <div class="font-semibold text-slate-900">${e.nombres} ${e.apellidos}</div>
+                          <div class="text-[10px] text-slate-400">${e.email}</div>
+                        </td>
+                        <td class="py-2.5 px-3 text-slate-600">${prog ? prog.codigo : 'N/A'}</td>
+                        <td class="py-2.5 px-3">
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${e.estado === 'ACTIVO' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'}">
+                            ${e.estado}
+                          </span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right space-x-1">
+                          <button onclick="verHistorialEstudiante(${e.id})" class="px-2 py-1 rounded-lg bg-usa-50 text-usa-800 hover:bg-usa-100 font-semibold">Ficha</button>
+                          <button onclick="toggleEstadoEstudiante(${e.id})" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600">
+                            ${e.estado === 'ACTIVO' ? 'Inactivar' : 'Activar'}
+                          </button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function filtrarEstudiantes(val) {
+      studentSearchQuery = val;
+      renderCurrentModule();
+    }
+
+    function registrarEstudiante(e) {
+      e.preventDefault();
+      const tipoDoc = document.getElementById('est-tipodoc').value;
+      const numDoc = document.getElementById('est-numdoc').value.trim();
+      const nombres = document.getElementById('est-nombres').value.trim();
+      const apellidos = document.getElementById('est-apellidos').value.trim();
+      const email = document.getElementById('est-email').value.trim().toLowerCase();
+      const telefono = document.getElementById('est-tel').value.trim();
+      const programaId = parseInt(document.getElementById('est-prog').value, 10);
+
+      // Regla RN01: No duplicar tipo y número de documento ni correo
+      const dup = db.estudiantes.find(x => (x.tipoDoc === tipoDoc && x.numDoc === numDoc) || x.email === email);
+      if (dup) {
+        logAudit('Estudiantes', 'BLOQUEO_RN01', `${tipoDoc}-${numDoc}`, 'Intento de registro duplicado bloqueado por regla RN01.');
+        showToast('Regla RN01: Ya existe un estudiante registrado con ese documento o correo electrónico.', 'error');
+        return;
+      }
+
+      const nuevo = {
+        id: db.estudiantes.length + 1,
+        tipoDoc, numDoc, nombres, apellidos,
+        fechaNacimiento: '2004-05-10',
+        direccion: 'Girardot, Cundinamarca',
+        telefono, email, programaId, estado: 'ACTIVO'
+      };
+      db.estudiantes.push(nuevo);
+      saveDB();
+      logAudit('Estudiantes', 'CREACION_ESTUDIANTE', `${tipoDoc}-${numDoc}`, `Estudiante ${nombres} ${apellidos} registrado.`);
+      showToast(`Estudiante ${nombres} ${apellidos} registrado correctamente.`, 'success');
+      renderCurrentModule();
+    }
+
+    function toggleEstadoEstudiante(id) {
+      const est = db.estudiantes.find(e => e.id === id);
+      est.estado = est.estado === 'ACTIVO' ? 'INACTIVO' : 'ACTIVO';
+      saveDB();
+      logAudit('Estudiantes', 'CAMBIO_ESTADO', est.numDoc, `Estudiante marcado como ${est.estado} conservando historial.`);
+      showToast(`Estado actualizado a ${est.estado}.`, 'info');
+      renderCurrentModule();
+    }
+
+    function verHistorialEstudiante(id) {
+      const est = db.estudiantes.find(e => e.id === id);
+      const prog = db.programas.find(p => p.id === est.programaId);
+      const mats = db.matriculas.filter(m => m.estudianteId === id);
+      const obls = db.obligaciones.filter(o => o.estudianteId === id);
+      const saldo = obls.filter(o => o.estado !== 'ANULADO').reduce((s, o) => s + o.saldo, 0);
+
+      openModal(`Ficha Académica y Financiera — ${est.nombres} ${est.apellidos}`, `
+        <div class="space-y-4 text-xs">
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-2 gap-2">
+            <div><span class="text-slate-500">Documento:</span> <b>${est.tipoDoc} ${est.numDoc}</b></div>
+            <div><span class="text-slate-500">Estado:</span> <b>${est.estado}</b></div>
+            <div class="col-span-2"><span class="text-slate-500">Programa:</span> <b>${prog ? prog.nombre : 'N/A'}</b></div>
+            <div class="col-span-2"><span class="text-slate-500">Saldo Pendiente:</span> <b class="text-amber-700">${formatCOP(saldo)}</b></div>
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-800 mb-2">Matrículas (${mats.length})</h4>
+            ${mats.length ? mats.map(m => `<div class="p-2 border rounded-lg mb-1 flex justify-between"><span>${m.numeroMatricula} (Período 2026-2)</span><b>${formatCOP(m.valorTotal)}</b></div>`).join('') : '<p class="text-slate-400">Sin matrículas registradas.</p>'}
+          </div>
+          <div>
+            <h4 class="font-bold text-slate-800 mb-2">Obligaciones Financieras (${obls.length})</h4>
+            ${obls.map(o => `<div class="p-2 border rounded-lg mb-1 flex justify-between items-center"><span>${o.concepto}</span><span>Saldo: <b>${formatCOP(o.saldo)}</b> ${renderEstadoObligacionBadge(o.estado)}</span></div>`).join('')}
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // MÓDULO 5: MATRÍCULAS (RN02, RN03, RN04, RN05)
+    // =========================================================================
+    function renderMatriculas(container) {
+      const estudiantesActivos = db.estudiantes.filter(e => e.estado === 'ACTIVO');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+            <h3 class="font-bold text-slate-900 text-sm mb-1">Registrar Nueva Matrícula</h3>
+            <p class="text-xs text-slate-500 mb-4">Genera número único y crea obligaciones financieras automáticamente (RN05)</p>
+            <form onsubmit="generarMatricula(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Estudiante Activo</label>
+                <select id="mat-est" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  ${estudiantesActivos.slice().reverse().map(e => `<option value="${e.id}">${e.numDoc} — ${e.nombres} ${e.apellidos}</option>`).join('')}
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Programa Académico</label>
+                <select id="mat-prog" onchange="actualizarPreviewMatricula()" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  ${db.programas.map(p => `<option value="${p.id}">${p.nombre} (${formatCOP(p.valorMatricula)}) ${!p.activo ? '[INACTIVO]' : ''}</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Período Académico</label>
+                  <select id="mat-periodo" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <option value="1">2026-2 (Activo)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Descuento Autorizado</label>
+                  <select id="mat-desc" onchange="actualizarPreviewMatricula()" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                    <option value="0">Sin descuento (0%)</option>
+                    <option value="5">Pronto Pago (5%)</option>
+                    <option value="10">Beca Mérito (10%)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Modalidad de Obligaciones (RN05)</label>
+                <select id="mat-plan" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  <option value="2">2 Obligaciones (70% Matrícula + 30% Cuota)</option>
+                  <option value="1">1 Obligación Única (100% Contado)</option>
+                </select>
+              </div>
+
+              <div id="mat-liquidacion-box" class="p-3.5 rounded-xl bg-usa-50 border border-usa-800/20 space-y-1">
+                <div class="flex justify-between text-slate-600"><span>Valor Base:</span><span id="liq-bruto">$0</span></div>
+                <div class="flex justify-between text-emerald-700"><span>Descuento:</span><span id="liq-desc">-$0</span></div>
+                <div class="flex justify-between font-extrabold text-usa-900 text-sm pt-1 border-t border-usa-800/15">
+                  <span>Total a Liquidar:</span><span id="liq-total">$0</span>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-usa-900 hover:bg-usa-800 text-white font-semibold shadow-sm transition">
+                Confirmar Matrícula y Generar Cargos
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-slate-900 text-sm mb-4">Historial de Matrículas (Período 2026-2)</h3>
+            <div class="overflow-x-auto max-h-[520px] custom-scrollbar">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 bg-slate-50">
+                  <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                    <th class="py-2.5 px-3">N.º Matrícula</th>
+                    <th class="py-2.5 px-3">Estudiante</th>
+                    <th class="py-2.5 px-3">Programa</th>
+                    <th class="py-2.5 px-3">Total Neto</th>
+                    <th class="py-2.5 px-3">Estado</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${db.matriculas.slice().reverse().map(m => {
+                    const est = db.estudiantes.find(e => e.id === m.estudianteId);
+                    const prog = db.programas.find(p => p.id === m.programaId);
+                    return `
+                      <tr class="hover:bg-slate-50">
+                        <td class="py-2.5 px-3 font-mono font-bold text-usa-900">${m.numeroMatricula}</td>
+                        <td class="py-2.5 px-3 font-medium text-slate-800">${est ? est.nombres + ' ' + est.apellidos : 'N/A'}</td>
+                        <td class="py-2.5 px-3 text-slate-600">${prog ? prog.nombre : 'N/A'}</td>
+                        <td class="py-2.5 px-3 font-bold text-slate-900">${formatCOP(m.valorTotal)}</td>
+                        <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">${m.estado}</span></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      actualizarPreviewMatricula();
+    }
+
+    function actualizarPreviewMatricula() {
+      const progSelect = document.getElementById('mat-prog');
+      if (!progSelect) return;
+      const prog = db.programas.find(p => p.id === parseInt(progSelect.value, 10));
+      const descPct = parseInt(document.getElementById('mat-desc').value, 10);
+      const bruto = prog ? prog.valorMatricula : 0;
+      const desc = Math.round(bruto * (descPct / 100));
+      document.getElementById('liq-bruto').textContent = formatCOP(bruto);
+      document.getElementById('liq-desc').textContent = `-${formatCOP(desc)}`;
+      document.getElementById('liq-total').textContent = formatCOP(bruto - desc);
+    }
+
+    function generarMatricula(e) {
+      e.preventDefault();
+      const estudianteId = parseInt(document.getElementById('mat-est').value, 10);
+      const programaId = parseInt(document.getElementById('mat-prog').value, 10);
+      const periodoId = parseInt(document.getElementById('mat-periodo').value, 10);
+      const descPct = parseInt(document.getElementById('mat-desc').value, 10);
+      const plan = parseInt(document.getElementById('mat-plan').value, 10);
+
+      const est = db.estudiantes.find(x => x.id === estudianteId);
+      const prog = db.programas.find(x => x.id === programaId);
+
+      // Regla RN03: No matricular en programa inactivo
+      if (!prog || !prog.activo) {
+        showToast('Regla RN03: No se puede matricular en un programa académico inactivo.', 'error');
+        return;
+      }
+
+      // Impedir duplicidad de matrícula activa en el mismo período
+      if (db.matriculas.some(m => m.estudianteId === estudianteId && m.periodoId === periodoId && m.estado === 'ACTIVA')) {
+        showToast('Este estudiante ya posee una matrícula activa en el período 2026-2.', 'error');
+        return;
+      }
+
+      const bruto = prog.valorMatricula;
+      const descuento = Math.round(bruto * (descPct / 100));
+      const valorTotal = bruto - descuento;
+      const newMatId = db.matriculas.length + 1;
+      const numeroMatricula = `MAT-20262-${String(newMatId).padStart(4, '0')}`;
+
+      db.matriculas.push({
+        id: newMatId,
+        numeroMatricula,
+        estudianteId,
+        programaId,
+        periodoId,
+        fecha: new Date().toISOString().substring(0, 10),
+        valorBruto: bruto,
+        descuento,
+        valorTotal,
+        estado: 'ACTIVA'
+      });
+
+      // Regla RN05: Generar automáticamente obligaciones financieras
+      if (plan === 2) {
+        const v1 = Math.round(valorTotal * 0.7);
+        const v2 = valorTotal - v1;
+        db.obligaciones.push(
+          {
+            id: db.obligaciones.length + 1,
+            matriculaId: newMatId,
+            estudianteId,
+            periodoId,
+            concepto: 'Matrícula Académica 2026-2',
+            valorOriginal: v1,
+            valorPagado: 0,
+            saldo: v1,
+            fechaVencimiento: '2026-12-05',
+            estado: 'PENDIENTE'
+          },
+          {
+            id: db.obligaciones.length + 2,
+            matriculaId: newMatId,
+            estudianteId,
+            periodoId,
+            concepto: 'Cuota Financiación Semestral 2026-2',
+            valorOriginal: v2,
+            valorPagado: 0,
+            saldo: v2,
+            fechaVencimiento: '2026-12-20',
+            estado: 'PENDIENTE'
+          }
+        );
+      } else {
+        db.obligaciones.push({
+          id: db.obligaciones.length + 1,
+          matriculaId: newMatId,
+          estudianteId,
+          periodoId,
+          concepto: 'Matrícula Contado 2026-2',
+          valorOriginal: valorTotal,
+          valorPagado: 0,
+          saldo: valorTotal,
+          fechaVencimiento: '2026-12-05',
+          estado: 'PENDIENTE'
+        });
+      }
+
+      saveDB();
+      logAudit('Matrículas', 'CREACION_MATRICULA', numeroMatricula, `Matrícula generada para ${est.nombres} ${est.apellidos} con ${plan} obligación(es) financiera(s).`);
+      showToast(`Matrícula ${numeroMatricula} creada y obligaciones generadas.`, 'success');
+      renderCurrentModule();
+    }
+
+    // =========================================================================
+    // MÓDULO 6: FINANCIERO — OBLIGACIONES, PAGOS PARCIALES/TOTALES Y ANULACIÓN
+    // =========================================================================
+    let finFilterStudent = '';
+
+    function renderEstadoObligacionBadge(estado) {
+      const map = {
+        'PAGADO': 'bg-emerald-100 text-emerald-800',
+        'PAGO PARCIAL': 'bg-blue-100 text-blue-800',
+        'PENDIENTE': 'bg-amber-100 text-amber-800',
+        'VENCIDO': 'bg-red-100 text-red-800',
+        'ANULADO': 'bg-slate-200 text-slate-600'
+      };
+      return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${map[estado] || 'bg-slate-100'}">${estado}</span>`;
+    }
+
+    function renderFinanciero(container) {
+      const oblsConSaldo = db.obligaciones.filter(o => o.saldo > 0 && o.estado !== 'ANULADO');
+      const filteredObls = db.obligaciones.filter(o => {
+        if (!finFilterStudent) return true;
+        const est = db.estudiantes.find(e => e.id === o.estudianteId);
+        const q = finFilterStudent.toLowerCase();
+        return est && (`${est.nombres} ${est.apellidos}`.toLowerCase().includes(q) || est.numDoc.includes(q));
+      });
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Formulario Registro de Pago -->
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm h-fit">
+            <h3 class="font-bold text-slate-900 text-sm mb-1">Registrar Pago o Abono</h3>
+            <p class="text-xs text-slate-500 mb-4">Soporta pagos totales y abonos parciales (Reglas RN06 y RN07)</p>
+            <form onsubmit="registrarPago(event)" class="space-y-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Obligación con Saldo Pendiente</label>
+                <select id="pago-obl-id" onchange="actualizarInfoObligacion()" required class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  ${oblsConSaldo.slice().reverse().map(o => {
+                    const est = db.estudiantes.find(e => e.id === o.estudianteId);
+                    return `<option value="${o.id}">#${o.id} — ${est ? est.nombres + ' ' + est.apellidos : ''} (${o.concepto}) • Saldo: ${formatCOP(o.saldo)}</option>`;
+                  }).join('')}
+                </select>
+              </div>
+
+              <div id="pago-saldo-info" class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 flex justify-between items-center">
+                <span>Saldo disponible a abonar:</span>
+                <b id="pago-saldo-val" class="text-sm">$0</b>
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Valor a Pagar / Abonar (COP)</label>
+                <input type="number" id="pago-monto" required min="1000" step="100" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-bold text-slate-900">
+              </div>
+
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Medio de Pago</label>
+                <select id="pago-metodo" class="w-full px-3 py-2 rounded-xl border border-slate-300">
+                  <option value="Transferencia PSE">Transferencia PSE</option>
+                  <option value="Ventanilla Bancaria">Ventanilla Bancaria</option>
+                  <option value="Tarjeta Débito / Crédito">Tarjeta Débito / Crédito</option>
+                  <option value="Efectivo Caja Tesorería">Efectivo Caja Tesorería</option>
+                </select>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-sm transition">
+                Confirmar Pago y Emitir Recibo
+              </button>
+            </form>
+          </div>
+
+          <!-- Listado de Obligaciones y Pagos -->
+          <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm">Estado de Obligaciones Financieras (${filteredObls.length})</h3>
+                  <p class="text-xs text-slate-500">Control de saldos, pagos parciales y vencimientos</p>
+                </div>
+                <input type="text" value="${finFilterStudent}" oninput="filtrarObligaciones(this.value)" placeholder="Filtrar por estudiante..."
+                  class="px-3 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-56 outline-none focus:border-usa-700">
+              </div>
+
+              <div class="overflow-x-auto max-h-72 custom-scrollbar">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="sticky top-0 bg-slate-50">
+                    <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                      <th class="py-2 px-3">Estudiante</th>
+                      <th class="py-2 px-3">Concepto</th>
+                      <th class="py-2 px-3">Total</th>
+                      <th class="py-2 px-3">Saldo</th>
+                      <th class="py-2 px-3">Estado</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${filteredObls.slice().reverse().map(o => {
+                      const est = db.estudiantes.find(e => e.id === o.estudianteId);
+                      return `
+                        <tr class="hover:bg-slate-50">
+                          <td class="py-2 px-3 font-medium text-slate-800">${est ? est.nombres + ' ' + est.apellidos : ''}</td>
+                          <td class="py-2 px-3 text-slate-600">${o.concepto}</td>
+                          <td class="py-2 px-3">${formatCOP(o.valorOriginal)}</td>
+                          <td class="py-2 px-3 font-bold ${o.saldo > 0 ? 'text-amber-700' : 'text-emerald-700'}">${formatCOP(o.saldo)}</td>
+                          <td class="py-2 px-3">${renderEstadoObligacionBadge(o.estado)}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Historial de Pagos con opción de Comprobante y Anulación Auditada -->
+            <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-900 text-sm mb-3">Comprobantes de Pago Emitidos</h3>
+              <div class="overflow-x-auto max-h-64 custom-scrollbar">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead class="sticky top-0 bg-slate-50">
+                    <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                      <th class="py-2 px-3">Recibo</th>
+                      <th class="py-2 px-3">Estudiante</th>
+                      <th class="py-2 px-3">Monto</th>
+                      <th class="py-2 px-3">Estado</th>
+                      <th class="py-2 px-3 text-right">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100">
+                    ${db.pagos.slice().reverse().map(p => {
+                      const est = db.estudiantes.find(e => e.id === p.estudianteId);
+                      return `
+                        <tr>
+                          <td class="py-2 px-3 font-mono font-bold text-usa-900">${p.recibo}</td>
+                          <td class="py-2 px-3">${est ? est.nombres + ' ' + est.apellidos : ''}</td>
+                          <td class="py-2 px-3 font-bold">${formatCOP(p.monto)}</td>
+                          <td class="py-2 px-3">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.estado === 'CONFIRMADO' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+                              ${p.estado}
+                            </span>
+                          </td>
+                          <td class="py-2 px-3 text-right space-x-1">
+                            <button onclick="verComprobante(${p.id})" class="px-2 py-1 rounded-lg bg-usa-50 text-usa-800 hover:bg-usa-100 font-semibold">Recibo</button>
+                            ${p.estado === 'CONFIRMADO' && ROLES_CONFIG[currentUser.rol].canVoidPayments ? `
+                              <button onclick="abrirModalAnularPago(${p.id})" class="px-2 py-1 rounded-lg bg-red-50 text-red-700 hover:bg-red-100 font-semibold">Anular</button>
+                            ` : ''}
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      actualizarInfoObligacion();
+    }
+
+    function filtrarObligaciones(val) {
+      finFilterStudent = val;
+      renderCurrentModule();
+    }
+
+    function actualizarInfoObligacion() {
+      const sel = document.getElementById('pago-obl-id');
+      if (!sel || !sel.value) return;
+      const obl = db.obligaciones.find(o => o.id === parseInt(sel.value, 10));
+      if (obl) {
+        document.getElementById('pago-saldo-val').textContent = formatCOP(obl.saldo);
+        document.getElementById('pago-monto').value = obl.saldo;
+        document.getElementById('pago-monto').max = obl.saldo;
+      }
+    }
+
+    function registrarPago(e) {
+      e.preventDefault();
+      if (!ROLES_CONFIG[currentUser.rol].canRegisterPayments) {
+        showToast('No tienes permisos para registrar pagos.', 'error');
+        return;
+      }
+
+      const oblId = parseInt(document.getElementById('pago-obl-id').value, 10);
+      const monto = parseFloat(document.getElementById('pago-monto').value);
+      const metodo = document.getElementById('pago-metodo').value;
+
+      const obl = db.obligaciones.find(o => o.id === oblId);
+      if (!obl) return;
+
+      // Regla RN06: El valor pagado no puede superar el saldo
+      if (monto <= 0 || monto > obl.saldo) {
+        showToast(`Regla RN06: El monto no puede superar el saldo pendiente (${formatCOP(obl.saldo)}).`, 'error');
+        return;
+      }
+
+      // Actualizar saldo y estado (Regla RN07)
+      obl.valorPagado += monto;
+      obl.saldo -= monto;
+      obl.estado = obl.saldo === 0 ? 'PAGADO' : 'PAGO PARCIAL';
+
+      const nuevoPago = {
+        id: db.pagos.length + 1,
+        recibo: `REC-2026-${String(db.pagos.length + 1).padStart(5, '0')}`,
+        obligacionId: obl.id,
+        estudianteId: obl.estudianteId,
+        monto,
+        fecha: new Date().toISOString().replace('T', ' ').substring(0, 16),
+        metodo,
+        usuarioRegistro: currentUser.email,
+        estado: 'CONFIRMADO',
+        motivoAnulacion: ''
+      };
+      db.pagos.push(nuevoPago);
+      saveDB();
+
+      const est = db.estudiantes.find(x => x.id === obl.estudianteId);
+      logAudit('Pagos', 'REGISTRO_PAGO', nuevoPago.recibo, `Pago por ${formatCOP(monto)} (${obl.estado}) para ${est.nombres} ${est.apellidos}.`);
+      showToast(`Pago registrado (${obl.estado}). Saldo restante: ${formatCOP(obl.saldo)}`, 'success');
+      renderCurrentModule();
+      verComprobante(nuevoPago.id);
+    }
+
+    function verComprobante(pagoId) {
+      const p = db.pagos.find(x => x.id === pagoId);
+      const est = db.estudiantes.find(e => e.id === p.estudianteId);
+      const obl = db.obligaciones.find(o => o.id === p.obligacionId);
+
+      openModal(`Comprobante Oficial de Pago — ${p.recibo}`, `
+        <div class="space-y-4 text-xs">
+          <div class="border-b border-slate-200 pb-3 flex justify-between items-center">
+            <div>
+              <div class="font-extrabold text-usa-900 text-base">Universidad San Agustín</div>
+              <div class="text-slate-500">NIT 860.987.654-3 • Tesorería General</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg font-bold ${p.estado === 'CONFIRMADO' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">
+              ${p.estado}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div><span class="text-slate-500 block">N.º Recibo:</span><b class="font-mono text-sm text-usa-900">${p.recibo}</b></div>
+            <div><span class="text-slate-500 block">Fecha y Hora:</span><b>${p.fecha}</b></div>
+            <div class="col-span-2"><span class="text-slate-500 block">Estudiante:</span><b>${est.nombres} ${est.apellidos} (${est.tipoDoc} ${est.numDoc})</b></div>
+            <div class="col-span-2"><span class="text-slate-500 block">Concepto Pagado:</span><b>${obl ? obl.concepto : 'Matrícula / Cuota'}</b></div>
+            <div><span class="text-slate-500 block">Medio de Pago:</span><b>${p.metodo}</b></div>
+            <div><span class="text-slate-500 block">Registrado por:</span><b>${p.usuarioRegistro}</b></div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-usa-900 text-white flex justify-between items-center">
+            <span class="font-semibold">Valor Total Recibido:</span>
+            <span class="text-xl font-extrabold text-amber-300">${formatCOP(p.monto)}</span>
+          </div>
+
+          ${p.estado === 'ANULADO' ? `
+            <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800">
+              <b>Motivo de Anulación (RN09):</b> ${p.motivoAnulacion}
+            </div>
+          ` : ''}
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold text-slate-800">Imprimir</button>
+            <button onclick="closeModal()" class="px-4 py-2 rounded-xl bg-usa-900 text-white font-semibold">Cerrar</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function abrirModalAnularPago(pagoId) {
+      const p = db.pagos.find(x => x.id === pagoId);
+      openModal(`Anulación Controlada de Pago — ${p.recibo}`, `
+        <form onsubmit="confirmarAnulacionPago(event, ${pagoId})" class="space-y-4 text-xs">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900">
+            <b>Reglas RN08 y RN09:</b> Un pago confirmado no se elimina físicamente. La anulación revertirá el saldo a la obligación y quedará registrada en auditoría con usuario, fecha y justificación.
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Justificación Obligatoria de Anulación</label>
+            <textarea id="anulacion-motivo" required rows="3" placeholder="Ej. Error en digitación del valor recibido en ventanilla..."
+              class="w-full px-3 py-2 rounded-xl border border-slate-300 outline-none focus:border-red-600"></textarea>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold">Confirmar Anulación</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function confirmarAnulacionPago(e, pagoId) {
+      e.preventDefault();
+      const motivo = document.getElementById('anulacion-motivo').value.trim();
+      const p = db.pagos.find(x => x.id === pagoId);
+      const obl = db.obligaciones.find(o => o.id === p.obligacionId);
+
+      p.estado = 'ANULADO';
+      p.motivoAnulacion = `${motivo} (Anulado por ${currentUser.email})`;
+
+      if (obl) {
+        obl.valorPagado = Math.max(0, obl.valorPagado - p.monto);
+        obl.saldo += p.monto;
+        obl.estado = obl.valorPagado === 0 ? 'PENDIENTE' : 'PAGO PARCIAL';
+      }
+
+      saveDB();
+      logAudit('Pagos', 'ANULACION_PAGO', p.recibo, `Pago anulado por ${formatCOP(p.monto)}. Justificación: ${motivo}`);
+      closeModal();
+      showToast(`Pago ${p.recibo} anulado y saldo restaurado.`, 'warning');
+      renderCurrentModule();
+    }
+
+    // =========================================================================
+    // MÓDULO 7: CARTERA Y LOS 10 REPORTES FINANCIEROS DEL TALLER (PUNTO 4.7)
+    // =========================================================================
+    let selectedReport = 1;
+
+    const LISTA_REPORTES = [
+      { id: 1, titulo: '1. Estudiantes matriculados por período' },
+      { id: 2, titulo: '2. Matrículas pendientes de pago' },
+      { id: 3, titulo: '3. Relación de mensualidades y obligaciones generadas' },
+      { id: 4, titulo: '4. Pagos realizados por fecha' },
+      { id: 5, titulo: '5. Estudiantes con pagos pendientes' },
+      { id: 6, titulo: '6. Estudiantes en mora' },
+      { id: 7, titulo: '7. Estado de cuenta individual consolidado' },
+      { id: 8, titulo: '8. Total recaudado por período' },
+      { id: 9, titulo: '9. Total de cartera pendiente' },
+      { id: 10, titulo: '10. Resumen de ingresos por concepto' }
+    ];
+
+    function getReportData(repId) {
+      switch (repId) {
+        case 1:
+          return {
+            cols: ['Matrícula', 'Documento', 'Estudiante', 'Programa', 'Período', 'Valor Neto'],
+            rows: db.matriculas.map(m => {
+              const est = db.estudiantes.find(e => e.id === m.estudianteId);
+              const prog = db.programas.find(p => p.id === m.programaId);
+              return [m.numeroMatricula, est?.numDoc, `${est?.nombres} ${est?.apellidos}`, prog?.nombre, '2026-2', formatCOP(m.valorTotal)];
+            })
+          };
+        case 2:
+          return {
+            cols: ['Matrícula', 'Estudiante', 'Concepto', 'Valor Original', 'Saldo Pendiente', 'Estado'],
+            rows: db.obligaciones.filter(o => o.concepto.includes('Matrícula') && o.saldo > 0 && o.estado !== 'ANULADO').map(o => {
+              const est = db.estudiantes.find(e => e.id === o.estudianteId);
+              const mat = db.matriculas.find(m => m.id === o.matriculaId);
+              return [mat?.numeroMatricula, `${est?.nombres} ${est?.apellidos}`, o.concepto, formatCOP(o.valorOriginal), formatCOP(o.saldo), o.estado];
+            })
+          };
+        case 3:
+          return {
+            cols: ['ID Cargo', 'Estudiante', 'Concepto', 'Vencimiento', 'Valor', 'Saldo', 'Estado'],
+            rows: db.obligaciones.map(o => {
+              const est = db.estudiantes.find(e => e.id === o.estudianteId);
+              return [`#${o.id}`, `${est?.nombres} ${est?.apellidos}`, o.concepto, o.fechaVencimiento, formatCOP(o.valorOriginal), formatCOP(o.saldo), o.estado];
+            })
+          };
+        case 4:
+          return {
+            cols: ['Recibo', 'Fecha', 'Estudiante', 'Medio Pago', 'Monto', 'Estado'],
+            rows: db.pagos.map(p => {
+              const est = db.estudiantes.find(e => e.id === p.estudianteId);
+              return [p.recibo, p.fecha, `${est?.nombres} ${est?.apellidos}`, p.metodo, formatCOP(p.monto), p.estado];
+            })
+          };
+        case 5:
+          return {
+            cols: ['Documento', 'Estudiante', 'Concepto Pendiente', 'Vencimiento', 'Saldo Pendiente'],
+            rows: db.obligaciones.filter(o => o.saldo > 0 && o.estado !== 'ANULADO').map(o => {
+              const est = db.estudiantes.find(e => e.id === o.estudianteId);
+              return [est?.numDoc, `${est?.nombres} ${est?.apellidos}`, o.concepto, o.fechaVencimiento, formatCOP(o.saldo)];
+            })
+          };
+        case 6:
+          return {
+            cols: ['Documento', 'Estudiante', 'Teléfono', 'Concepto Vencido', 'Fecha Límite', 'Saldo en Mora'],
+            rows: db.obligaciones.filter(o => o.estado === 'VENCIDO' && o.saldo > 0).map(o => {
+              const est = db.estudiantes.find(e => e.id === o.estudianteId);
+              return [est?.numDoc, `${est?.nombres} ${est?.apellidos}`, est?.telefono, o.concepto, o.fechaVencimiento, formatCOP(o.saldo)];
+            })
+          };
+        case 7:
+          return {
+            cols: ['Documento', 'Estudiante', 'Programa', 'Total Facturado', 'Total Abonado', 'Saldo Actual'],
+            rows: db.estudiantes.map(est => {
+              const prog = db.programas.find(p => p.id === est.programaId);
+              const obls = db.obligaciones.filter(o => o.estudianteId === est.id && o.estado !== 'ANULADO');
+              const fact = obls.reduce((s, o) => s + o.valorOriginal, 0);
+              const pag = obls.reduce((s, o) => s + o.valorPagado, 0);
+              const sal = obls.reduce((s, o) => s + o.saldo, 0);
+              return [est.numDoc, `${est.nombres} ${est.apellidos}`, prog?.codigo, formatCOP(fact), formatCOP(pag), formatCOP(sal)];
+            })
+          };
+        case 8: {
+          const totalRec = db.pagos.filter(p => p.estado === 'CONFIRMADO').reduce((s, p) => s + p.monto, 0);
+          return {
+            cols: ['Período Académico', 'Cantidad Transacciones Confirmadas', 'Total Recaudado Neto'],
+            rows: [['2026-2 (Segundo Semestre 2026)', db.pagos.filter(p => p.estado === 'CONFIRMADO').length, formatCOP(totalRec)]]
+          };
+        }
+        case 9: {
+          const pend = db.obligaciones.filter(o => o.estado !== 'ANULADO').reduce((s, o) => s + o.saldo, 0);
+          const mora = db.obligaciones.filter(o => o.estado === 'VENCIDO').reduce((s, o) => s + o.saldo, 0);
+          return {
+            cols: ['Período', 'Cartera Vigente por Vencer', 'Cartera Vencida (Mora)', 'Total Cartera Pendiente'],
+            rows: [['2026-2', formatCOP(pend - mora), formatCOP(mora), formatCOP(pend)]]
+          };
+        }
+        case 10: {
+          const grupos = {};
+          db.pagos.filter(p => p.estado === 'CONFIRMADO').forEach(p => {
+            const obl = db.obligaciones.find(o => o.id === p.obligacionId);
+            const key = obl ? obl.concepto : 'Otros Ingresos';
+            grupos[key] = (grupos[key] || 0) + p.monto;
+          });
+          return {
+            cols: ['Concepto de Cobro', 'Total Ingresos Recaudados'],
+            rows: Object.entries(grupos).map(([k, v]) => [k, formatCOP(v)])
+          };
+        }
+      }
+    }
+
+    function renderReportes(container) {
+      const data = getReportData(selectedReport);
+      container.innerHTML = `
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Seleccionar Reporte Financiero (Apartado 4.7)</label>
+              <select onchange="cambiarReporte(this.value)" class="w-full md:w-96 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-usa-900 bg-slate-50">
+                ${LISTA_REPORTES.map(r => `<option value="${r.id}" ${r.id === selectedReport ? 'selected' : ''}>${r.titulo}</option>`).join('')}
+              </select>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="exportarReporteCSV()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-2 shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Exportar Excel / CSV</span>
+              </button>
+              <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-usa-900 hover:bg-usa-800 text-white text-xs font-semibold flex items-center gap-2 shadow-sm">
+                <i data-lucide="printer" class="w-4 h-4"></i>
+                <span>Imprimir PDF</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto max-h-[520px] custom-scrollbar">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 bg-usa-900 text-white">
+                <tr>
+                  ${data.cols.map(c => `<th class="py-3 px-4 font-semibold">${c}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${data.rows.length ? data.rows.map(row => `
+                  <tr class="hover:bg-slate-50">
+                    ${row.map(cell => `<td class="py-2.5 px-4 text-slate-700">${cell}</td>`).join('')}
+                  </tr>
+                `).join('') : `<tr><td colspan="${data.cols.length}" class="py-6 text-center text-slate-400">No hay registros para este reporte.</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function cambiarReporte(id) {
+      selectedReport = parseInt(id, 10);
+      renderCurrentModule();
+    }
+
+    function exportarReporteCSV() {
+      const data = getReportData(selectedReport);
+      const repInfo = LISTA_REPORTES.find(r => r.id === selectedReport);
+      const csvLines = [
+        data.cols.join(';'),
+        ...data.rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';'))
+      ];
+      const blob = new Blob(["\uFEFF" + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `SIGAF_Reporte_${selectedReport}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      logAudit('Reportes', 'EXPORTACION_CSV', repInfo.titulo, 'Exportación de reporte financiero a archivo CSV/Excel.');
+      showToast('Reporte exportado a CSV/Excel correctamente.', 'success');
+    }
+
+    // =========================================================================
+    // MÓDULO 8: AUDITORÍA DEL SISTEMA (PUNTO 4.8)
+    // =========================================================================
+    function renderAuditoria(container) {
+      container.innerHTML = `
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Registro Inmutable de Auditoría</h3>
+              <p class="text-xs text-slate-500">Trazabilidad completa de matrículas, pagos, anulaciones y seguridad (Regla RN12)</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">${db.auditoria.length} eventos registrados</span>
+          </div>
+
+          <div class="overflow-x-auto max-h-[560px] custom-scrollbar">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 bg-slate-50">
+                <tr class="border-b border-slate-200 text-slate-500 uppercase text-[11px]">
+                  <th class="py-2.5 px-3">Fecha y Hora</th>
+                  <th class="py-2.5 px-3">Usuario</th>
+                  <th class="py-2.5 px-3">Módulo</th>
+                  <th class="py-2.5 px-3">Operación</th>
+                  <th class="py-2.5 px-3">Registro</th>
+                  <th class="py-2.5 px-3">Descripción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${db.auditoria.map(a => `
+                  <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${a.fecha}</td>
+                    <td class="py-2.5 px-3 font-semibold text-usa-900">${a.usuario}</td>
+                    <td class="py-2.5 px-3">${a.modulo}</td>
+                    <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded bg-slate-100 font-mono text-[10px] font-bold">${a.operacion}</span></td>
+                    <td class="py-2.5 px-3 font-mono text-slate-700">${a.registro}</td>
+                    <td class="py-2.5 px-3 text-slate-600">${a.detalle}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // Inicializar al cargar la página
+    window.onload = function () {
+      loadDB();
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
